@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelCraft - Image Editor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-paint-brush"></i>
+                <span>PixelCraft</span>
+            </div>
+            <div class="header-actions">
+                <button id="uploadBtn" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Image
+                </button>
+                <button id="downloadBtn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-download"></i> Download
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Area -->
+            <div id="uploadArea" class="upload-area">
+                <div class="upload-content">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h2>Drop your image here</h2>
+                    <p>or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <!-- Editor Area -->
+            <div id="editorArea" class="editor-area hidden">
+                <!-- Canvas Container -->
+                <div class="canvas-container">
+                    <canvas id="imageCanvas"></canvas>
+                    <div id="loadingSpinner" class="loading-spinner hidden">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                </div>
+
+                <!-- Tools Sidebar -->
+                <aside class="tools-sidebar">
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="adjustments">
+                            <i class="fas fa-sliders-h"></i> Adjust
+                        </button>
+                        <button class="tab-btn" data-tab="filters">
+                            <i class="fas fa-magic"></i> Filters
+                        </button>
+                        <button class="tab-btn" data-tab="transform">
+                            <i class="fas fa-crop-alt"></i> Transform
+                        </button>
+                    </div>
+
+                    <!-- Adjustments Panel -->
+                    <div id="adjustments" class="panel active">
+                        <div class="control-group">
+                            <label>
+                                <span>Brightness</span>
+                                <span class="value" id="brightnessValue">100%</span>
+                            </label>
+                            <input type="range" id="brightness" min="0" max="200" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Contrast</span>
+                                <span class="value" id="contrastValue">100%</span>
+                            </label>
+                            <input type="range" id="contrast" min="0" max="200" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Saturation</span>
+                                <span class="value" id="saturationValue">100%</span>
+                            </label>
+                            <input type="range" id="saturation" min="0" max="200" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Blur</span>
+                                <span class="value" id="blurValue">0px</span>
+                            </label>
+                            <input type="range" id="blur" min="0" max="20" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Hue Rotate</span>
+                                <span class="value" id="hueValue">0°</span>
+                            </label>
+                            <input type="range" id="hue" min="0" max="360" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Sepia</span>
+                                <span class="value" id="sepiaValue">0%</span>
+                            </label>
+                            <input type="range" id="sepia" min="0" max="100" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Grayscale</span>
+                                <span class="value" id="grayscaleValue">0%</span>
+                            </label>
+                            <input type="range" id="grayscale" min="0" max="100" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Invert</span>
+                                <span class="value" id="invertValue">0%</span>
+                            </label>
+                            <input type="range" id="invert" min="0" max="100" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <span>Opacity</span>
+                                <span class="value" id="opacityValue">100%</span>
+                            </label>
+                            <input type="range" id="opacity" min="0" max="100" value="100">
+                        </div>
+                    </div>
+
+                    <!-- Filters Panel -->
+                    <div id="filters" class="panel">
+                        <div class="filter-grid">
+                            <button class="filter-btn" data-filter="none">
+                                <div class="filter-preview" style="filter: none;"></div>
+                                <span>Normal</span>
+                            </button>
+                            <button class="filter-btn" data-filter="vintage">
+                                <div class="filter-preview" style="filter: sepia(50%) contrast(120%) brightness(90%) saturate(80%);"></div>
+                                <span>Vintage</span>
+                            </button>
+                            <button class="filter-btn" data-filter="warm">
+                                <div class="filter-preview" style="filter: sepia(30%) saturate(140%) hue-rotate(-10deg);"></div>
+                                <span>Warm</span>
+                            </button>
+                            <button class="filter-btn" data-filter="cool">
+                                <div class="filter-preview" style="filter: hue-rotate(180deg) saturate(90%) brightness(105%);"></div>
+                                <span>Cool</span>
+                            </button>
+                            <button class="filter-btn" data-filter="dramatic">
+                                <div class="filter-preview" style="filter: contrast(150%) saturate(130%) brightness(90%);"></div>
+                                <span>Dramatic</span>
+                            </button>
+                            <button class="filter-btn" data-filter="blackwhite">
+                                <div class="filter-preview" style="filter: grayscale(100%) contrast(120%);"></div>
+                                <span>B&W</span>
+                            </button>
+                            <button class="filter-btn" data-filter="faded">
+                                <div class="filter-preview" style="filter: contrast(80%) brightness(110%) saturate(70%) sepia(20%);"></div>
+                                <span>Faded</span>
+                            </button>
+                            <button class="filter-btn" data-filter="vivid">
+                                <div class="filter-preview" style="filter: saturate(180%) contrast(110%) brightness(105%);"></div>
+                                <span>Vivid</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transform Panel -->
+                    <div id="transform" class="panel">
+                        <div class="transform-group">
+                            <h3>Rotate</h3>
+                            <div class="transform-buttons">
+                                <button id="rotateLeft" class="btn-icon">
+                                    <i class="fas fa-undo"></i> -90°
+                                </button>
+                                <button id="rotateRight" class="btn-icon">
+                                    <i class="fas fa-redo"></i> +90°
+                                </button>
+                            </div>
+                        </div>
+                        <div class="transform-group">
+                            <h3>Flip</h3>
+                            <div class="transform-buttons">
+                                <button id="flipH" class="btn-icon">
+                                    <i class="fas fa-arrows-alt-h"></i> Horizontal
+                                </button>
+                                <button id="flipV" class="btn-icon">
+                                    <i class="fas fa-arrows-alt-v"></i> Vertical
+                                </button>
+                            </div>
+                        </div>
+                        <div class="transform-group">
+                            <h3>Crop</h3>
+                            <div class="crop-presets">
+                                <button class="crop-btn" data-ratio="1:1">1:1</button>
+                                <button class="crop-btn" data-ratio="4:3">4:3</button>
+                                <button class="crop-btn" data-ratio="16:9">16:9</button>
+                                <button class="crop-btn" data-ratio="3:2">3:2</button>
+                                <button class="crop-btn" data-ratio="free">Free</button>
+                            </div>
+                            <div id="cropControls" class="crop-controls hidden">
+                                <button id="applyCrop" class="btn btn-primary">Apply Crop</button>
+                                <button id="cancelCrop" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History -->
+                    <div class="history-section">
+                        <button id="undoBtn" class="btn-icon" disabled>
+                            <i class="fas fa-undo"></i> Undo
+                        </button>
+                        <button id="redoBtn" class="btn-icon" disabled>
+                            <i class="fas fa-redo"></i> Redo
+                        </button>
+                        <button id="resetBtn" class="btn-icon btn-danger">
+                            <i class="fas fa-trash"></i> Reset
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>PixelCraft Image Editor</span>
+        </footer>
+    </div>
+
+    <!-- Hidden canvas for processing -->
+    <canvas id="processCanvas" hidden></canvas>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
